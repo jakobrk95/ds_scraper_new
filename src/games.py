@@ -41,7 +41,7 @@ def fetch_game_raw(event_id: int) -> dict:
 
 
 def parse_game_markets(game_data: dict) -> Dict[str, Any]:
-    """Parse MATCH_RESULT and TOTAL_GOALS_OVER/UNDER (2.5)."""
+    """Parse MATCH_RESULT and TOTAL_SET_OVER/UNDER (2.5)."""
     events = game_data["data"]["events"]
     if not events:
         return {}
@@ -49,25 +49,42 @@ def parse_game_markets(game_data: dict) -> Dict[str, Any]:
     markets = events[0]["markets"]
 
     match_result = []
-    over_under_2_5 = []
+    over_under = []
+    over_under_180 = []
+    handicap_2_way = []
+
 
     for market in markets:
         group_code = market.get("groupCode")
-        handicap = market.get("handicapValue")
 
-        if group_code == "MATCH_RESULT":
+        if group_code == "MATCH_RESULT_2_WAY":
             for outcome in market["outcomes"]:
                 team = outcome["name"]
                 price = outcome["prices"][0]["decimal"]
                 match_result.append({"team": team, "price": price})
 
-        elif group_code == "TOTAL_GOALS_OVER/UNDER" and handicap == 2.5:
+        elif group_code == "TOTAL_SETS_OVER/UNDER":
             for outcome in market["outcomes"]:
                 name = outcome["name"]
                 price = outcome["prices"][0]["decimal"]
-                over_under_2_5.append({"outcome": name, "price": price})
+                over_under.append({"outcome": name, "price": price})
+
+        elif group_code == "MATCH_180_OVER/UNDER":
+            for outcome in market["outcomes"]:
+                name = outcome["name"]
+                price = outcome["prices"][0]["decimal"]
+                over_under_180.append({"outcome": name, "price": price})
+
+        elif group_code == "HANDICAP_2_WAY":
+            for outcome in market["outcomes"]:
+                name = outcome["name"]
+                price = outcome["prices"][0]["decimal"]
+                handicap_2_way.append({"outcome": name, "price": price})
+
 
     return {
         "match_result": match_result,
-        "over_under_2_5": over_under_2_5,
+        "over_under": over_under,
+        "over_under_180": over_under_180,
+        "handicap_2_way": handicap_2_way
     }

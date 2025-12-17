@@ -99,7 +99,7 @@ def save_odds(event: Dict[str, Any], parsed: Dict[str, Any]) -> None:
         )
 
     # TOTAL_GOALS_OVER/UNDER (2.5)
-    for ou in parsed.get("over_under_2_5", []):
+    for ou in parsed.get("over_under", []):
         cur.execute(
             """
             INSERT INTO odds (event_id, market_type, selection, price, scraped_at)
@@ -111,7 +111,45 @@ def save_odds(event: Dict[str, Any], parsed: Dict[str, Any]) -> None:
             """,
             (
                 event_id,
-                "TOTAL_GOALS_OVER_UNDER_2_5",
+                "TOTAL_SETS_OVER/UNDER",
+                ou["outcome"],
+                float(ou["price"]),
+                scraped_at,
+            ),
+        )
+
+    for ou in parsed.get("over_under_180", []):
+        cur.execute(
+            """
+            INSERT INTO odds (event_id, market_type, selection, price, scraped_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(event_id, market_type, selection)
+            DO UPDATE SET
+                price = excluded.price,
+                scraped_at = excluded.scraped_at;
+            """,
+            (
+                event_id,
+                "MATCH_180_OVER/UNDER",
+                ou["outcome"],
+                float(ou["price"]),
+                scraped_at,
+            ),
+        )
+
+    for ou in parsed.get("handicap_2_way", []):
+        cur.execute(
+            """
+            INSERT INTO odds (event_id, market_type, selection, price, scraped_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(event_id, market_type, selection)
+            DO UPDATE SET
+                price = excluded.price,
+                scraped_at = excluded.scraped_at;
+            """,
+            (
+                event_id,
+                "HANDICAP_2_WAY",
                 ou["outcome"],
                 float(ou["price"]),
                 scraped_at,

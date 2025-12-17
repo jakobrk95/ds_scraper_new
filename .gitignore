@@ -10,7 +10,6 @@ venv/
 # Environment files
 .env
 *.env
-.env.*
 
 # Data (raw JSON, optional)
 data/events/*.json

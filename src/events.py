@@ -71,10 +71,9 @@ def fetch_events_raw() -> dict:
         "prioritisePrimaryMarkets": "true",
         "includeCommentary": "true",
         "includeMedia": "true",
-        "drilldownTagIds": "23746",
+        "drilldownTagIds": "25725",
         "excludeDrilldownTagIds": "20769,22796,22797",
         "useMarketGroupCodeCombis": "true",
-        "marketGroupCodeCombiId": 1,
         "lang": "da-DK",
         "channel": "I",
     }
