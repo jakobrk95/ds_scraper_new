@@ -1,97 +1,145 @@
-# src/main.py
-from __future__ import annotations
-
-import time
 from datetime import datetime, timezone
 
-from .events import fetch_events_raw, extract_events_basic
-from .games import fetch_game_raw, parse_game_markets
-from .config import BASE_DIR, LEAD_TIME_MINUTES
-from .db import init_db, save_odds
+from src.config import LEAD_TIME_MINUTES
+from src.db import (
+    get_connection,
+    save_odds,
+    ensure_notified_table,
+    is_event_notified,
+    mark_event_notified,
+)
+from src.events import fetch_events_raw, extract_events_basic
+from src.games import fetch_game_raw, parse_game_markets
+from src.telegram import send_telegram_message
 
+TELEGRAM_MAX_LEN = 500  # safe margin under 4096
 
-def parse_iso_utc(ts: str) -> datetime:
-    """
-    Parse ISO 8601 timestamp with 'Z' as UTC, e.g. 2025-11-30T23:00:00Z
-    into a timezone-aware datetime in UTC.
-    """
-    return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+def truncate_for_telegram(text: str) -> str:
+    if len(text) <= TELEGRAM_MAX_LEN:
+        return text
+    return text[:TELEGRAM_MAX_LEN] + "\n…(truncated)"
 
 
 def main():
     print(f"[MAIN] Starting scraper with LEAD_TIME_MINUTES={LEAD_TIME_MINUTES}")
 
-    # Initialize DB (creates tables if not exist)
-    init_db()
+    # --------------------------------------------------
+    # Database setup
+    # --------------------------------------------------
+    conn = get_connection()
+    ensure_notified_table(conn)
 
-    # 1) Get all events in the configured date range
+    # --------------------------------------------------
+    # Fetch & parse events
+    # --------------------------------------------------
     raw_events = fetch_events_raw()
+    events = extract_events_basic(raw_events) or []
 
-    # 2) Extract ids and teams
-    events = extract_events_basic(raw_events)
+    if not events:
+        print("[MAIN] No events returned — exiting")
+        return
 
     now = datetime.now(timezone.utc)
     print(f"[MAIN] Current UTC time: {now.isoformat()}")
 
-    # Optional: still write to text file if you like
-    out_path = BASE_DIR / "data" / "games" / "games_parsed.txt"
-    processed_count = 0
+    scraped_count = 0
 
-    with out_path.open("w", encoding="utf-8") as out:
-        for i, event in enumerate(events, start=1):
-            event_id = event["event_id"]
-            home = event["home_team"]
-            away = event["away_team"]
-            start_time_str = event["start_time"]
+    # --------------------------------------------------
+    # Process events
+    # --------------------------------------------------
+    for idx, event in enumerate(events, start=1):
+        event_id = event["event_id"]
+        home = event["home_team"]
+        away = event["away_team"]
+        start_time = event["start_time"]
 
-            start_dt = parse_iso_utc(start_time_str)
-            minutes_to_kickoff = (start_dt - now).total_seconds() / 60.0
+        minutes_to_kickoff = (start_time - now).total_seconds() / 60
 
+        print(
+            f"[MAIN] ({idx}/{len(events)}) {event_id}: "
+            f"{home} vs {away} | start={start_time.isoformat()} | "
+            f"Δt={minutes_to_kickoff:.1f} min"
+        )
+
+        # ----------------------------------------------
+        # Lead-time filter
+        # ----------------------------------------------
+        if minutes_to_kickoff > LEAD_TIME_MINUTES:
             print(
-                f"[MAIN] ({i}/{len(events)}) {event_id}: "
-                f"{home} vs {away} | start={start_dt.isoformat()} | "
-                f"Δt={minutes_to_kickoff:.1f} min"
+                f"[MAIN] Skipping event {event_id} "
+                f"(minutes_to_kickoff={minutes_to_kickoff:.1f})"
             )
+            continue
 
-            # Only scrape if game is within the window
-            if 0 <= minutes_to_kickoff <= LEAD_TIME_MINUTES:
-                print(f"[MAIN] → Scraping odds for event {event_id}")
+        # ----------------------------------------------
+        # Deduplication
+        # ----------------------------------------------
+        if is_event_notified(conn, event_id):
+            print(f"[MAIN] Event {event_id} already notified")
+            continue
 
-                # Fetch & parse
-                game_data = fetch_game_raw(event_id)
-                parsed = parse_game_markets(game_data)
+        # ----------------------------------------------
+        # Fetch odds
+        # ----------------------------------------------
+        odds = fetch_game_raw(event_id)
+        odds = parse_game_markets(odds)
 
-                # Save to DB
-                save_odds(event, parsed)
+        if not odds:
+            print(f"[MAIN] No odds found for event {event_id}")
+            continue
 
-                # Optional: still log to text file
-                out.write(f"Event {event_id}: {home} vs {away}\n")
+        # ----------------------------------------------
+        # Save odds
+        # ----------------------------------------------
+        save_odds(event, odds)
 
-                if parsed.get("match_result"):
-                    out.write("  MATCH_RESULT:\n")
-                    for mr in parsed["match_result"]:
-                        out.write(f"    {mr['team']}: {mr['price']}\n")
 
-                if parsed.get("over_under_2_5"):
-                    out.write("  TOTAL_GOALS_OVER/UNDER (2.5):\n")
-                    for ou in parsed["over_under_2_5"]:
-                        out.write(f"    {ou['outcome']}: {ou['price']}\n")
+        scraped_count += 1
 
-                out.write("\n")
-                processed_count += 1
+        # ----------------------------------------------
+        # Telegram notification (SAFE PLAIN TEXT)
+        # ----------------------------------------------
+        lines = []
 
-                time.sleep(5)
-            else:
-                print(
-                    f"[MAIN] Skipping event {event_id} "
-                    f"(minutes_to_kickoff={minutes_to_kickoff:.1f})"
-                )
+        lines.append("🎯 New Event")
+        lines.append("")
+        lines.append(f"{str(home)} vs {str(away)}")
+        lines.append(f"🕒 {start_time.isoformat()}")
+        lines.append("")
+        lines.append("Odds:")
 
-    print(
-        f"[MAIN] Done. Scraped {processed_count} events within "
-        f"{LEAD_TIME_MINUTES} minutes of kickoff."
-    )
-    print(f"[MAIN] Output → {out_path}")
+        if not odds:
+            lines.append("No odds available")
+        else:
+            for market, entries in odds.items():
+                if not entries:
+                    continue
+
+                lines.append(f"\n{market.replace('_', ' ').title()}:")
+
+                for entry in entries:
+                    name = (
+                        entry.get("team")
+                        or entry.get("outcome")
+                        or "Unknown"
+                    )
+                    price = entry.get("price")
+
+                    if name and price:
+                        lines.append(f"  • {name}: {price}")
+
+
+        message = "\n".join(lines)
+
+        # Final safety: force valid UTF-8
+        message = message.encode("utf-8", errors="ignore").decode("utf-8")
+
+        message = truncate_for_telegram(message)
+
+        send_telegram_message(message)
+        mark_event_notified(conn, event_id)
+
+        print(f"[MAIN] Event {event_id} processed & notified")
 
 
 if __name__ == "__main__":

@@ -158,3 +158,32 @@ def save_odds(event: Dict[str, Any], parsed: Dict[str, Any]) -> None:
 
     conn.commit()
     conn.close()
+
+def ensure_notified_table(conn):
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS notified_events (
+            event_id INTEGER PRIMARY KEY,
+            notified_at TEXT
+        )
+    """)
+    conn.commit()
+
+
+def is_event_notified(conn, event_id: int) -> bool:
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT 1 FROM notified_events WHERE event_id = ?",
+        (event_id,),
+    )
+    return cur.fetchone() is not None
+
+
+def mark_event_notified(conn, event_id: int):
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT OR IGNORE INTO notified_events (event_id, notified_at) "
+        "VALUES (?, datetime('now'))",
+        (event_id,),
+    )
+    conn.commit()

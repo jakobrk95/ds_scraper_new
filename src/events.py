@@ -105,7 +105,7 @@ def extract_events_basic(data: dict) -> List[Dict]:
 
     for event in events:
         event_id = event["id"]
-        start_time = event["startTime"]
+        start_time = datetime.fromisoformat(event["startTime"].replace("Z", "+00:00")).astimezone(timezone.utc)
 
         home_team = None
         away_team = None

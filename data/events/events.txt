@@ -1,5 +1,37 @@
-Event ID: 9209996, Start: 2025-12-07T13:00:00Z, Home: FC Nordsjælland, Away: Silkeborg
-Event ID: 9209998, Start: 2025-12-07T13:00:00Z, Home: Viborg, Away: FC Midtjylland
-Event ID: 9209997, Start: 2025-12-07T15:00:00Z, Home: Randers, Away: AGF
-Event ID: 9210538, Start: 2025-12-07T17:00:00Z, Home: FC København, Away: Sønderjyske
-Event ID: 9213670, Start: 2025-12-08T18:00:00Z, Home: Vejle, Away: Brøndby IF
+Event ID: 9265406, Start: 2025-12-17 19:15:00+00:00, Home: Matt Campbell, Away: Adam Sevada
+Event ID: 9265719, Start: 2025-12-17 20:00:00+00:00, Home: Raymond van Barneveld, Away: Stefan Bellmont
+Event ID: 9265592, Start: 2025-12-17 21:00:00+00:00, Home: James Wade, Away: Ryusei Azemoto
+Event ID: 9265720, Start: 2025-12-17 22:10:00+00:00, Home: Martin Schindler, Away: Stephen Burton
+Event ID: 9265262, Start: 2025-12-18 12:45:00+00:00, Home: Callan Rydz, Away: Patrik Kovacs
+Event ID: 9265712, Start: 2025-12-18 13:40:00+00:00, Home: Thibault Tricole, Away: Motomu Sakai
+Event ID: 9265715, Start: 2025-12-18 14:40:00+00:00, Home: Ryan Joyce, Away: Owen Bates
+Event ID: 9265851, Start: 2025-12-18 15:40:00+00:00, Home: Mike de Decker, Away: David Munyua
+Event ID: 9264980, Start: 2025-12-18 19:10:00+00:00, Home: Jermaine Wattimena, Away: Dominik Gruellich
+Event ID: 9265724, Start: 2025-12-18 20:10:00+00:00, Home: Dave Chisnall, Away: Fallon Sherrock
+Event ID: 9265710, Start: 2025-12-18 21:10:00+00:00, Home: Michael van Gerwen, Away: Mitsuhiko Tatsunami
+Event ID: 9265408, Start: 2025-12-18 22:10:00+00:00, Home: Krzysztof Ratajski, Away: Alexis Toylo
+Event ID: 9265713, Start: 2025-12-19 12:40:00+00:00, Home: Kevin Doets, Away: Matthew Dennant
+Event ID: 9268278, Start: 2025-12-19 13:30:00+00:00, Home: Ryan Meikle, Away: Jesus Salate
+Event ID: 9265717, Start: 2025-12-19 14:40:00+00:00, Home: Mickey Mansell, Away: Leonard Gates
+Event ID: 9265691, Start: 2025-12-19 15:40:00+00:00, Home: Josh Rock, Away: Gemma Hayter
+Event ID: 9265410, Start: 2025-12-19 19:15:00+00:00, Home: William O’Connor, Away: Krzysztof Kciuk
+Event ID: 9265723, Start: 2025-12-19 20:00:00+00:00, Home: Daryl Gurney, Away: Beau Greaves
+Event ID: 9265721, Start: 2025-12-19 21:00:00+00:00, Home: Nathan Aspinall, Away: Lourence Ilagan
+Event ID: 9265716, Start: 2025-12-19 22:10:00+00:00, Home: Keane Barry, Away: Tim Pusey
+Event ID: 9318704, Start: 2025-12-20 12:30:00+00:00, Home: Chris Dobey, Away: Andrew Gilding
+Event ID: 9315975, Start: 2025-12-20 12:40:00+00:00, Home: Jonny Clayton, Away: Dom Taylor
+Event ID: 9315578, Start: 2025-12-20 12:40:00+00:00, Home: Dirk van Duijvenbode, Away: James Hurrell
+Event ID: 9315003, Start: 2025-12-20 12:40:00+00:00, Home: Ryan Searle, Away: Brendan Dolan
+Event ID: 9313880, Start: 2025-12-20 12:40:00+00:00, Home: Stephen Bunting, Away: Nitin Kumar
+Event ID: 9307886, Start: 2025-12-20 12:40:00+00:00, Home: Michael Smith, Away: Niels Zonneveld
+Event ID: 9315506, Start: 2025-12-21 12:40:00+00:00, Home: Luke Woodhouse, Away: Max Hopp
+Event ID: 9319107, Start: 2025-12-21 12:40:00+00:00, Home: Gerwyn Price, Away: Wesley Plaisier
+Event ID: 9315183, Start: 2025-12-21 12:40:00+00:00, Home: Joe Cullen, Away: Mensur Suljovic
+Event ID: 9308018, Start: 2025-12-21 12:40:00+00:00, Home: Rob Cross, Away: Ian White
+Event ID: 9309787, Start: 2025-12-21 12:40:00+00:00, Home: Luke Littler, Away: David Davies
+Event ID: 9313901, Start: 2025-12-22 12:30:00+00:00, Home: Darren Beveridge, Away: Madars Razma
+Event ID: 9310906, Start: 2025-12-22 12:40:00+00:00, Home: Wessel Nijman, Away: Gabriel Clemens
+Event ID: 9310819, Start: 2025-12-22 12:40:00+00:00, Home: Luke Humphries, Away: Paul Lim
+Event ID: 9318216, Start: 2025-12-22 12:40:00+00:00, Home: Gian van Veen, Away: Alan Soutar
+Event ID: 9319052, Start: 2025-12-23 12:30:00+00:00, Home: Danny Noppert, Away: Justin Hood
+Event ID: 9315296, Start: 2025-12-23 12:40:00+00:00, Home: Peter Wright, Away: Arno Merk
