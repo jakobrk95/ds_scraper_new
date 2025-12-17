@@ -46,3 +46,6 @@ LEAD_TIME_MINUTES = int(os.getenv("LEAD_TIME_MINUTES", "10"))
 
 # SQLite database file
 DB_PATH = DATA_DIR / "odds.sqlite3"
+
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
